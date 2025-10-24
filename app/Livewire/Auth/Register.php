@@ -1,43 +1,38 @@
 <?php
 
-namespace App\Livewire\Auth;
+namespace App\Http\Livewire\Auth;
 
-use App\Models\User;
-use Illuminate\Auth\Events\Registered;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
-use Illuminate\Validation\Rules;
-use Livewire\Attributes\Layout;
 use Livewire\Component;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 
-#[Layout('components.layouts.auth')]
 class Register extends Component
 {
-    public string $name = '';
+    public $name, $email, $password, $password_confirmation;
 
-    public string $email = '';
+    protected $rules = [
+        'name' => 'required|string|max:255',
+        'email' => 'required|email|unique:users,email',
+        'password' => 'required|min:6|confirmed',
+    ];
 
-    public string $password = '';
-
-    public string $password_confirmation = '';
-
-    /**
-     * Handle an incoming registration request.
-     */
-    public function register(): void
+    public function register()
     {
-        $validated = $this->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
+        $this->validate();
+
+        $user = User::create([
+            'name' => $this->name,
+            'email' => $this->email,
+            'password' => Hash::make($this->password),
         ]);
 
-        event(new Registered(($user = User::create($validated))));
-
         Auth::login($user);
+        return redirect()->route('home');
+    }
 
-        Session::regenerate();
-
-        $this->redirect(route('dashboard', absolute: false), navigate: true);
+    public function render()
+    {
+        return view('livewire.auth.register');
     }
 }

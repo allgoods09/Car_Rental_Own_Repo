@@ -6,14 +6,36 @@ use App\Livewire\Settings\Profile;
 use App\Livewire\Settings\TwoFactor;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
+use App\Livewire\Homepage;
+// use app\Livewire\Auth\Login;
+// use app\Livewire\Auth\Register;
 
 // Route::get('/', function () {
 //     return view('welcome');
 // })->name('home');
 
+// Route::get('/', function () {
+//     return view('home');
+// });
+
 Route::get('/', function () {
-    return view('home');
-});
+    return view('livewire.layouts.app');
+})->name('home');
+
+Route::get('home', function () {
+    return view('livewire.home');
+})->name('home');
+
+Route::get('about', function () {
+    return view('livewire.about');
+})->name('about');
+
+Route::get('contact', function () {
+    return view('livewire.contact');
+})->name('contact');
+
+// Route::get('/login', Login::class)->name('login')->middleware('guest');
+// Route::get('/register', Register::class)->name('register')->middleware('guest');
 
 // Route::view('dashboard', 'dashboard')
 //     ->middleware(['auth', 'verified'])
